@@ -1,0 +1,91 @@
+# Large or re-creatable outputs are ignored; small summary tables are tracked.
+# Folders that must exist before sbatch (Slurm log folders) keep a .gitkeep.
+
+# 01: downloaded genome data (re-download with scripts/download_mycocosm_genomes.sbatch)
+01_genomes/*
+!01_genomes/.gitkeep
+
+# 03: collapsed proteomes and intermediate files (re-create with scripts/collapse_isoforms.sh)
+03_isoforms/collapsed_proteomes/
+03_isoforms/work/
+
+# 04: decompressed proteomes, BUSCO results and Slurm logs
+#     (re-create with scripts/extract_proteomes.sh and scripts/run_busco.sbatch)
+04_BUSCO/proteomes/
+04_BUSCO/results/
+04_BUSCO/logs/*
+!04_BUSCO/logs/.gitkeep
+
+# 05: proteomes with clean IDs and their ID maps (re-create with scripts/clean_proteomes.py)
+05_clean_proteomes/
+
+# 06: marker FASTAs, alignments, supermatrix and Slurm logs (re-create with steps 10-14)
+06_species_tree/marker_sequences.tsv
+06_species_tree/markers/
+06_species_tree/concatenated/supermatrix.faa
+06_species_tree/marker_trees/
+06_species_tree/logs/*
+!06_species_tree/logs/.gitkeep
+
+# 07: OrthoFinder results and Slurm logs (re-create with scripts/run_orthofinder.sbatch)
+07_orthofinder/run/
+07_orthofinder/logs/*
+!07_orthofinder/logs/.gitkeep
+
+# 70_structure (concept test): AlphaFold3 inputs (re-create with 70_structure/scripts/make_af3_inputs.py), outputs and Slurm logs
+70_structure/af3_inputs/
+70_structure/af3_test_*/
+70_structure/af3_outputs/
+70_structure/af3_queue_*/
+70_structure/afdb_models/
+70_structure/models_trimmed/
+70_structure/trees/foldseek_allvsall.tsv
+70_structure/pockets/references/
+70_structure/pockets/foldseek_references.tsv
+70_structure/logs/*
+!70_structure/logs/.gitkeep
+09_families/*/search/cohort_proteins.*
+09_families/*/search/*.part
+09_families/logs/*
+!09_families/logs/.gitkeep
+
+# 09: family and subfamily sequences and alignments (re-create with steps F4-F5 and F11-F12),
+#     and superseded subfamily runs, kept for reference
+09_families/*/tree/*.faa
+09_families/*/subfamilies/*/*.faa
+09_families/*/subfamilies/*_node*/
+
+# IQ-TREE checkpoints and intermediate files (trees and .iqtree reports are kept)
+*.ckp.gz
+*.mldist
+*.bionj
+*.uniqueseq.phy
+*.model.gz
+*.ufboot
+*.contree
+*.splits.nex
+modelfinder.treefile
+
+# Unfinished downloads and outputs, and logs
+*.part
+*.log
+
+# Windows download metadata
+*:Zone.Identifier
+
+# Python bytecode
+__pycache__/
+
+# Nextflow run folders
+/.nextflow/
+.nextflow.log*
+/work/
+
+# Local settings (copy config.example.sh to config.sh)
+config.sh
+
+# Notes, reports and reference documents (kept local)
+/80_documents/
+
+# Personal helpers and curated working tables (not part of the pipeline)
+/local_scripts/

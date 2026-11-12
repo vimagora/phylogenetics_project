@@ -1,0 +1,40 @@
+subfamily	set	kind	tree	definition	sample	notes
+hexose	ingroup	node	fasttree	37	all	hexose transporters and sensors; OG0000008 piece B
+hexose	mal_group	node	fasttree	28	8	sister
+hexose	galacturonate_quinate	node	fasttree	44	8	
+mal	ingroup	node	fasttree	28	all	MAL with 186 OG0000008 members; 99.6/100 in the IQ-TREE tree
+mal	hexose_group	node	fasttree	37	8	sister
+mal	galacturonate_quinate	node	fasttree	44	8	
+cdt	ingroup	node	fasttree	22	all	OG0000100
+cdt	fsy_group	node	fasttree	61	8	
+cdt	og0000544	node	fasttree	80	8	no characterized member
+fsy	ingroup	node	fasttree	61	all	OG0000345; two clades in the IQ-TREE tree, which its own tree tests
+fsy	cdt_group	node	fasttree	22	8	
+fsy	og0000297	node	fasttree	64	8	no characterized member
+itr	ingroup	node	fasttree	117	all	ITR (OG0001120); split from node 68 because its own trees put the hexose sample and plant STPs between ITR and mst1 (IQ-TREE 79.1/73, its parts 96-100)
+itr	mst1_group	node	fasttree	131	8	the other half of node 68
+itr	ecoli	tips		Escco-GalP,Escco-AraE	all	the family root; ITR is the first large lineage to branch
+mst1	ingroup	node	fasttree	131	all	OG0003609 + 15 OG0001120, with GpMst1 and the human GLUTs; sister to the hexose transporters and plant STPs in the itr trees
+mst1	hexose_group	node	fasttree	37	8	the sister lineage in the itr trees
+mst1	itr_group	node	fasttree	117	8	
+galacturonate_quinate	ingroup	node	fasttree	44	all	OG0000008 piece C core
+galacturonate_quinate	hexose_group	node	fasttree	37	8	
+galacturonate_quinate	pentose_group	node	fasttree	10	8	
+gut_fungi	ingroup	node	fasttree	150	all	OG0000008; a separate clade from galacturonate_quinate in FastTree; IQ-TREE joins them without support (13.1/12)
+gut_fungi	galacturonate_quinate	node	fasttree	44	8	
+gut_fungi	pentose_group	node	fasttree	10	8	
+hgt1	ingroup	node	fasttree	92	all	the named core of the pentose split (HGT1, HxtA, AraT, LAT-1, Gtt1); first node 69, whose own trees put a 101-tip uncharacterized group (node 271) outside it and the stl1 sample beside 7 of its tips
+hgt1	ingroup	tips		Triat2-265450	all	joins this clade in the pentose and node-69 trees, outside it in the family tree
+hgt1	hexose_group	node	fasttree	37	8	
+hgt1	stl1_group	node	fasttree	27	8	
+xylose	ingroup	node	fasttree	79	all	from the pentose split: Xut1/3, XltA/B, Str1/2, XtrD, Xylh, CgMfs1; 100/100 in the pentose IQ-TREE tree
+xylose	hgt1_group	node	fasttree	69	8	
+xylose	stl1_group	node	fasttree	26	8	
+stl1	ingroup	node	fasttree	27	all	the core of the pentose split's node 26 (Stl1, GlpA-C, LAT2/LatA, An25, XAT1, XltD); node 26's own trees put its 9 other tips outside, beyond the og8_c sample
+stl1	xylose_group	node	fasttree	79	8	
+stl1	og8_c_group	node	fasttree	62	8	
+weak	ingroup	orthogroups		OG0000772,OG0000102	all	ON HOLD until the Roihu checks; kept so that F11 checks the UniProt proteins. Asks whether they belong in the family; the comparison sets replace the neighbouring lineages
+weak	sugar_porters	tips		Sacce1-3057,Aspni_NRRL3_1-3147,Aspni_NRRL3_1-11715,Picst3-33008,Sacce1-759,Aspor1-9642,Neucr2-1907,Klula1-1118,Sacce1-1538,Schpo1-573	all	two characterized proteins from each of five subfamilies
+weak	other_pf00083	uniprot		Sacce-Pho84=P25297,Sacce-Git1=P25346,Sacce-Jen1=P36035	all	non-sugar MFS proteins that hit PF00083 (TCDB 2.A.1.9, 2.A.1.12)
+weak	monocarboxylate	uniprot		Homsa-MCT1=P53985,Sacce-Mch5=Q08777	all	TCDB 2.A.1.13; the one characterized clade member, Tr44175, is annotated in this family
+weak	distant_mfs	uniprot		Sacce-Flr1=P38124,Sacce-Tpo1=Q07824,Sacce-Atr1=P13090,Sacce-Dal5=P15365,Aspnid-CrnA=P22152	all	the root of this tree (TCDB 2.A.1.2, 2.A.1.3, 2.A.1.14, 2.A.1.8)
