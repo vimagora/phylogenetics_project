@@ -35,7 +35,7 @@ import os
 import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from circular_figure import (MARK_COLOURS, RING_GAP, SUPPORT_COLOURS, TICK_TRACK, CircularFigure,  # noqa: E402
+from circular_figure import (MARK_COLOURS, RING_GAP, TICK_TRACK, CircularFigure,  # noqa: E402
                              binned, colour_bar, fit_names, support_legend, swatch, taxonomy_legend, write_svg)
 from family_config import (NO_SUBPHYLUM, UNKNOWN_TAXON, fail, read_config, read_tsv, taxon_colours,  # noqa: E402
                            taxonomy)
@@ -43,9 +43,10 @@ from newick_tree import read_tree  # noqa: E402
 
 TREES = {"concatenated": ("06_species_tree/concatenated/iqtree/supermatrix.treefile", "Concatenated IQ-TREE"),
          "astral": ("06_species_tree/astral/species_tree_astral.nwk", "ASTRAL-IV")}
-SUPPORT_CLASSES = {"concatenated": (("UFBoot < 70", "UFBoot 70–95", "UFBoot ≥ 95"), 70, 95,
+# (legend labels, cuts: no dot below the first, then the three colours, note, reader of a node label)
+SUPPORT_CLASSES = {"concatenated": (("UFBoot 50–70", "70–95", "≥ 95"), (50, 70, 95), "no dot below 50",
                                     lambda label: float(label.split("/")[-1])),
-                   "astral": (("local PP < 0.7", "0.7–0.95", "≥ 0.95"), 0.7, 0.95, float)}
+                   "astral": (("local PP 0.5–0.7", "0.7–0.95", "≥ 0.95"), (0.5, 0.7, 0.95), "no dot below 0.5", float)}
 BUSCO_TABLE = "04_BUSCO/busco_full_table_collapsed_proteomes.tsv"
 ASSEMBLY_STATS = "02_assembly_stats/assembly_stats.tsv"
 RING_WIDTH = 11.2               # as in the family figures
@@ -151,19 +152,8 @@ else:
         height[id(node)] = 1 + max((height[id(c)] for c in node.children), default=-1)
     radius_of = {id(n): limit * (1 - height[id(n)] / height[id(tree.root)]) for n in tree.preorder()}
 tree_parts, angle_of = fig.tree(tree, lambda node: radius_of[id(node)], 0.5)
-support_labels, support_low, support_high, read_support = SUPPORT_CLASSES[args.tree]
-circles = []
-for node in tree.preorder():
-    if not node.children or node is tree.root:
-        continue
-    try:
-        value = read_support(node.label)
-    except ValueError:
-        continue
-    colour = SUPPORT_COLOURS[0 if value < support_low else 1 if value < support_high else 2]
-    x, y = fig.polar(radius_of[id(node)], angle_of[id(node)])
-    circles.append(f'<circle cx="{x:.2f}" cy="{y:.2f}" r="{NODE_RADIUS}" fill="{colour}" stroke="#404040" '
-                   f'stroke-width="0.15"/>')
+support_labels, support_cuts, support_note, read_support = SUPPORT_CLASSES[args.tree]
+circles = fig.support_dots(tree, lambda node: radius_of[id(node)], angle_of, read_support, support_cuts, NODE_RADIUS)
 
 # 5. The rings, ticks and names
 svg = []
@@ -206,13 +196,13 @@ for portal, colour in marked.items():
     legend.append(f'<text x="42" y="{row:.1f}" font-size="8">{species} ({portal}), name in bold</text>')
     row += 12
 row += 8
-support_legend(legend, 30, row, support_labels)
+support_legend(legend, 30, row, support_labels, support_note)
 bottom = row + 10
 ring_names = ["phylum", "subphylum"] + [short for _, short, *_ in rings]
 lengths = "branch lengths in substitutions per site" if args.tree == "concatenated" else "no branch lengths (cladogram)"
 write_svg(out_path, width, tree_parts + circles + svg + legend,
           [f"{tree_method} species tree of the {n_tips} cohort genomes, rooted on {args.outgroup} (red dot); {lengths}.",
-           "Rings from the centre outward: " + ", ".join(ring_names) + ". Circles at the nodes show support."],
+           "Rings from the centre outward: " + ", ".join(ring_names) + f". Dots at the nodes show {'UFBoot' if args.tree == 'concatenated' else 'local posterior'} support; {support_note}."],
           bottom)
 print(f"{out_path}: {n_tips} genomes, names at {font:.1f} pt, {len(rings)} rings besides taxonomy, "
       f"{len(circles)} nodes with support")

@@ -166,14 +166,14 @@ Each kept marker gets a maximum-likelihood tree (IQ-TREE 3, ModelFinder among nu
 Both are rooted on the outgroup given with `--outgroup` (default *Catenaria anguillulae*, `Catan2`, so
 that Blastocladiomycota diverges first, as in the concatenated tree of Li et al. 2021); ASTRAL needs the
 root to estimate branch lengths accurately. Step 16c draws either tree in the style of the family
-figures (see [Gene families](#gene-families)): the tree with a support circle at each node, a phylum and
-a subphylum ring, and every genome's species name and portal. `--qc` adds rings of BUSCO completeness of
-the collapsed proteomes (complete single-copy plus duplicated) and of assembly size, N50 and number of
-sequences, the last three on a log scale; `--family` adds a ring of that family's members per genome,
-after step F2. The ASTRAL tree is drawn without branch lengths, which are in coalescent units and
-missing for the tips. A finished ASTRAL tree and IQ-TREE run are not repeated, so to rerun only ASTRAL,
-move `06_species_tree/astral/` away and resubmit with a short time limit (`sbatch --time=01:00:00
-scripts/species_trees.sbatch`).
+figures (see [Gene families](#gene-families)): the tree with a support dot at each node (UFBoot, or
+ASTRAL's local posterior probability; no dot below 50 or 0.5), a phylum and a subphylum ring, and every
+genome's species name and portal. `--qc` adds rings of BUSCO completeness of the collapsed proteomes
+(complete single-copy plus duplicated) and of assembly size, N50 and number of sequences, the last three
+on a log scale; `--family` adds a ring of that family's members per genome, after step F2. The ASTRAL
+tree is drawn without branch lengths, which are in coalescent units and missing for the tips. A finished
+ASTRAL tree and IQ-TREE run are not repeated, so to rerun only ASTRAL, move `06_species_tree/astral/`
+away and resubmit with a short time limit (`sbatch --time=01:00:00 scripts/species_trees.sbatch`).
 
 ## OrthoFinder
 
@@ -315,19 +315,21 @@ IQ-TREE with the same supports (F13). Its tree is not rooted at this stage.
 
 **Subfamily checks (F14).** `check_subfamily.py` reports, without deciding anything: whether the ingroup
 and each outgroup lineage are monophyletic; whether rooting on each lineage gives the same ingroup root;
-whether the midpoint and MAD roots (minimal ancestor deviation, with its ambiguity index) fall outside the
-ingroup, and what they separate if not; the share of well-supported ingroup nodes; and the ingroup splits
-shared with the whole-family trees. MAD assumes roughly clock-like evolution, so a disagreement is
-something to explain, not a reason to replace the outgroup root. If the ingroup is not monophyletic, revise
-its boundary in `subfamilies.tsv` and rerun; no rooted tree is written. MAD takes seconds for hundreds of
-tips and minutes for thousands (about 7 minutes and 300 MB for 2,176 tips), so run large subfamilies as a
-job or an interactive session. `make_family_figure.py --subfamily` draws the subfamily's tree rooted on its
-outgroups, with the rings of the family figure plus a phylum ring and a subphylum ring (shades of the
-phylum's colour; the phylum colours are those of the iTOL phylum file). Every tip is named by its ID, with
-the protein name of references and outgroups in red, and the figure grows until the names fit at full
-size (about 3,300 pt wide for 2,176 tips). The family's iTOL files also fit the rooted tree, since tips
-keep their IDs. The check accepts the outgroup root when the ingroup is a clade, so that every outgroup
-tip falls outside it, even if one outgroup lineage is not a clade itself; that is reported.
+whether the midpoint and MAD roots (minimal ancestor deviation, with its ambiguity index) fall outside
+the ingroup, and what they separate if not; the share of well-supported ingroup nodes; and the ingroup
+splits shared with the whole-family trees. MAD assumes roughly clock-like evolution, so a disagreement
+is something to explain, not a reason to replace the outgroup root. If the ingroup is not monophyletic,
+revise its boundary in `subfamilies.tsv` and rerun; no rooted tree is written. MAD takes seconds for
+hundreds of tips and minutes for thousands (about 7 minutes and 300 MB for 2,176 tips), so run large
+subfamilies as a job or an interactive session. `make_family_figure.py --subfamily` draws the
+subfamily's tree rooted on its outgroups, with a dot at each node coloured by UFBoot (50–70, 70–95, ≥
+95; for a FastTree tree, its local support) and no dot below 50, and with the rings of the family figure
+plus a phylum ring and a subphylum ring (shades of the phylum's colour; the phylum colours are those of
+the iTOL phylum file). Every tip is named by its ID, with the protein name of references and outgroups
+in red, and the figure grows until the names fit at full size (about 3,300 pt wide for 2,176 tips). The
+family's iTOL files also fit the rooted tree, since tips keep their IDs. The check accepts the outgroup
+root when the ingroup is a clade, so that every outgroup tip falls outside it, even if one outgroup
+lineage is not a clade itself; that is reported.
 
 ## MycoCosm notes
 

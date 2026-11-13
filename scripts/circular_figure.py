@@ -145,6 +145,25 @@ class CircularFigure:
         return [f'<path fill="none" stroke="#404040" stroke-width="{stroke_width:.2f}" d="{"".join(branches)}"/>',
                 root_dot], angle_of
 
+    def support_dots(self, tree, radius_of, angle_of, read_support, cuts, radius):
+        """Dots at the internal nodes (not the root), coloured by support: no dot below cuts[0], then the
+        three SUPPORT_COLOURS, split at cuts[1] and cuts[2]. Nodes whose label is not a number get none."""
+        dots = []
+        for node in tree.preorder():
+            if not node.children or node is tree.root:
+                continue
+            try:
+                value = read_support(node.label)
+            except ValueError:
+                continue
+            if value < cuts[0]:
+                continue
+            colour = SUPPORT_COLOURS[0 if value < cuts[1] else 1 if value < cuts[2] else 2]
+            x, y = self.polar(radius_of(node), angle_of[id(node)])
+            dots.append(f'<circle cx="{x:.2f}" cy="{y:.2f}" r="{radius:.2f}" fill="{colour}" stroke="#404040" '
+                        f'stroke-width="0.15"/>')
+        return dots
+
     def ticks(self, tips, colour, r1, r2):
         """Radial ticks from r1 to r2 at the given tips, as one path (empty if there are none)."""
         d = "".join(f"M{self.xy(r1, self.angle(self.index[t]))}L{self.xy(r2, self.angle(self.index[t]))}" for t in tips)
@@ -237,13 +256,15 @@ def taxonomy_legend(legend, x, row, unit, phylum_of, subphylum_of, phylum_colour
     return row + 12 * deepest
 
 
-def support_legend(legend, x, y, labels):
-    """The three support classes of the node circles, in one row."""
+def support_legend(legend, x, y, labels, note=None):
+    """The three support classes of the node circles, in one row, and an optional note after them."""
     legend.append(f'<text x="{x}" y="{y + 2:.1f}" font-size="8">Node support:</text>')
     for i, (colour, text) in enumerate(zip(SUPPORT_COLOURS, labels)):
         cx = x + 68 + 75 * i
         legend.append(f'<circle cx="{cx}" cy="{y - 1:.1f}" r="4" fill="{colour}" stroke="#404040" stroke-width="0.2"/>')
         legend.append(f'<text x="{cx + 7}" y="{y + 2:.1f}" font-size="8">{escape(text)}</text>')
+    if note:
+        legend.append(f'<text x="{x + 68 + 75 * len(labels)}" y="{y + 2:.1f}" font-size="8">{escape(note)}</text>')
 
 
 def write_svg(path, width, elements, caption, bottom):

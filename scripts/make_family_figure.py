@@ -18,8 +18,9 @@
 #              describes each numbered clade; subfamilies.tsv can name them by number (kind = node).
 #              With --subfamily it draws that subfamily's tree instead (step F14), rooted on its outgroups,
 #              with no node figure. Every tip is named by its ID (with the protein name of references;
-#              outgroups red), the circle growing until the names fit at full size, and a subphylum ring
-#              (shades of the phylum's colour) follows the phylum ring.
+#              outgroups red), the circle growing until the names fit at full size, a subphylum ring
+#              (shades of the phylum's colour) follows the phylum ring, and a dot at each node shows its
+#              UFBoot (FastTree: local) support, with no dot below 50 (0.5).
 #              With --subfamilies it also writes a copy of the figure showing where the subfamilies
 #              landed: each ingroup is a semitransparent slice behind the tree, starting at its common
 #              ancestor and stopping at the rings (so their colours stay true), continued by an arc outside
@@ -91,6 +92,9 @@ NODE_FONT_SIZE = 2.9
 SUPPORT_CLASSES = {"fasttree": (("< 0.7", "0.7–0.9", "≥ 0.9"), 0.7, 0.9, lambda label: float(label)),
                    "ml": (("UFBoot < 70", "UFBoot 70–95", "UFBoot ≥ 95"), 70, 95,
                           lambda label: float(label.split("/")[-1]))}
+# the support dots of a subfamily figure: no dot below the first cut, then the three colours
+DOT_CLASSES = {"fasttree": (("0.5–0.7", "0.7–0.9", "≥ 0.9"), (0.5, 0.7, 0.9), "no dot below 0.5"),
+               "ml": (("UFBoot 50–70", "70–95", "≥ 95"), (50, 70, 95), "no dot below 50")}
 
 
 def species_prefix(species):
@@ -235,8 +239,15 @@ svg = []
 # 5. The tree, as one path; branches beyond the rings are cut at them
 limit = ring_start - 0.5
 branch_width = min(0.5, max(0.12, 300 / n_tips))  # thin lines for a whole family, heavier for a subfamily
-tree_parts, _ = fig.tree(tree, lambda node: min(depth[id(node)] * scale, limit), branch_width)
+tree_parts, angle_of = fig.tree(tree, lambda node: min(depth[id(node)] * scale, limit), branch_width)
 root_dot = tree_parts[1]
+support_labels, support_low, support_high, read_support = SUPPORT_CLASSES[args.tree]
+if args.subfamily:
+    # dots sized from the space each tip gets at the rings, so that large trees are not covered by them
+    dot_labels, dot_cuts, dot_note = DOT_CLASSES[args.tree]
+    dot_radius = min(1.6, max(0.6, 0.35 * 2 * math.pi * ring_start / n_tips))
+    tree_parts = tree_parts + fig.support_dots(tree, lambda node: min(depth[id(node)] * scale, limit), angle_of,
+                                               read_support, dot_cuts, dot_radius)
 
 # The node figure's tree: only the numbered clades, by size; a clade's radius comes from how many numbered
 # clades nest inside it, so that small clades sit outward, where there is room
@@ -274,7 +285,6 @@ def numbered_ancestor(node):
     return node
 
 
-support_labels, support_low, support_high, read_support = SUPPORT_CLASSES[args.tree]
 
 
 def support_colour(node):
@@ -389,6 +399,10 @@ if marked:
     row += 2
 row = taxonomy_legend(legend, x_right, row, "tips", phylum_of, subphylum_of if args.subfamily else None,
                       phylum_colours, subphylum_colours, NO_SUBPHYLUM, UNKNOWN_TAXON)
+if args.subfamily:
+    row += 10
+    support_legend(legend, x_right, row, dot_labels, dot_note)
+    row += 8
 legend_bottom = max(legend_bottom, row)
 
 
@@ -401,7 +415,8 @@ write_figure(out_path, tree_parts, [],
               + (" Names: every tip's ID; references in bold, with their protein name; outgroups in red." if args.subfamily else
                  " Names: characterized or genetically supported references (bold) and outgroups (red)."),
               "Rings from the centre outward: orthogroup, HMM score and coverage, phylum"
-              + (", subphylum." if args.subfamily else "."),
+              + (f", subphylum. Dots at the nodes show {'UFBoot' if args.tree == 'ml' else 'local'} support; "
+                 f"{dot_note}." if args.subfamily else "."),
               f"Each protein's score and coverage add up the pieces of a split domain. "
               + (f"{long_branches} long terminal branches are cut at the rings." if long_branches else "")],
              legend_bottom)
