@@ -89,3 +89,9 @@ config.sh
 
 # Personal helpers and curated working tables (not part of the pipeline)
 /local_scripts/
+
+# Agent layer: virtual environment, the database (rebuilt with agent/build_db.py) and API keys
+agent/.venv/
+agent/results.db
+.env
+.pytest_cache/
