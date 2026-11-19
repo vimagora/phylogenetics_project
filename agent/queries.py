@@ -7,7 +7,7 @@
 #              the database so far.
 # Author: Victor M. Gonzalez Ramos
 # Date: 2026-11-18
-# Version: 1.0
+# Version: 1.1 (unknown portals, proteins and orthogroups, and empty genome searches, raise ValueError)
 
 import sqlite3
 from contextlib import closing
@@ -59,6 +59,9 @@ def members_per_genome(group_by: Literal["portal", "phylum", "subphylum", "class
         raise ValueError(f"unknown subfamily {subfamily!r}; valid: {valid('subfamily', 'subfamily', db)}")
     where = "g.role = 'cohort'"
     if portal is not None:
+        if not fetch("SELECT 1 FROM genome WHERE portal = ? AND role = 'cohort'", (portal,), db):
+            raise ValueError(f"no cohort genome has the portal {portal!r}; portals are IDs, not species names: "
+                             "look the portal up with genome_info")
         where += " AND g.portal = ?"
         params.append(portal)
     # group_by is checked against GROUPS above, so it is safe to put in the SQL text
@@ -74,8 +77,10 @@ def members_per_genome(group_by: Literal["portal", "phylum", "subphylum", "class
 def orthogroup_summary(orthogroup: str, db: Path = DB) -> Rows:
     """One orthogroup: size, members, phyla, the references anchored in it (their own gene is in the
     orthogroup), the orphan references whose nearest cohort protein is in it, and its members per
-    subfamily. Empty if the orthogroup has no family members."""
+    subfamily."""
     rows = fetch("SELECT * FROM orthogroup WHERE orthogroup = ?", (orthogroup,), db)
+    if not rows:
+        raise ValueError(f"orthogroup {orthogroup!r} has no family members (IDs look like OG0000008)")
     references = """SELECT r.reference_id, r.evidence, r.species, r.protein_name, r.function, a.status
                     FROM anchor a JOIN reference r USING (reference_id)
                     WHERE a.orthogroup = ? AND a.status {} LIKE 'orphan%' ORDER BY r.reference_id"""
@@ -124,7 +129,7 @@ def characterized_by_substrate(substrate: str, match: Literal["term", "label"] =
 def protein_info(protein_id: str, db: Path = DB) -> Rows:
     """One protein by its tree ID: a family member (<portal>-<proteinId>, e.g. Aspni_NRRL3_1-235) or an
     orphan reference without a cohort gene (e.g. Aspnid-CltA). Gives its genome, orthogroup,
-    subfamilies and the references anchored to it. Empty if the ID is not in the family."""
+    subfamilies and the references anchored to it."""
     rows = fetch("""SELECT m.clean_id AS protein_id, 'member' AS kind, m.portal, g.species, g.phylum,
                            m.orthogroup, m.hmm_coverage
                     FROM member m JOIN genome g USING (portal) WHERE m.clean_id = ?""", (protein_id,), db)
@@ -141,6 +146,9 @@ def protein_info(protein_id: str, db: Path = DB) -> Rows:
                         WHERE a.tree_id = ? AND a.status LIKE 'orphan%'""", (protein_id,), db)
     for row in rows:
         row["subfamilies"] = subfamilies_of(protein_id, db)
+    if not rows:
+        raise ValueError(f"no protein {protein_id!r} in the family; IDs are '<portal>-<proteinId>' for members or "
+                         "a reference's tree ID for orphans")
     return rows
 
 
@@ -163,4 +171,8 @@ def genome_info(name: str, db: Path = DB) -> Rows:
     e.g. 'aspergillus niger'): taxonomy, role (cohort or shadow), assembly and BUSCO statistics."""
     sql = """SELECT * FROM genome g JOIN genome_qc q USING (portal)
              WHERE g.portal = ? OR g.species LIKE '%' || ? || '%' ORDER BY g.portal"""
-    return fetch(sql, (name, name.strip()), db)
+    rows = fetch(sql, (name, name.strip()), db)
+    if not rows:
+        raise ValueError(f"no genome matches {name!r}; search by portal or by genus or species name. For counts "
+                         "per phylum or another taxonomic group, use members_per_genome")
+    return rows

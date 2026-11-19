@@ -1,0 +1,2 @@
+condition	question_id	failure	note
+8b_tools	q11	wrong_tool	correct answer not earned: never searched by substrate; called protein_info with Aspni_NRRL3_1-235, the example ID in the protein_info description, which happens to be GlpA

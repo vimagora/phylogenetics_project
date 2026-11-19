@@ -88,6 +88,14 @@ def test_members_one_portal(db, members):
                      "mean_per_genome": float((members["portal"] == "Aspni_NRRL3_1").sum())}]
 
 
+def test_members_unknown_portal(db, genomes):
+    with pytest.raises(ValueError, match="genome_info"):
+        queries.members_per_genome(portal="Neurospora_crassa", db=db)
+    shadow = genomes.loc[genomes["role"] == "shadow", "portal"].iloc[0]
+    with pytest.raises(ValueError, match="no cohort genome"):
+        queries.members_per_genome(portal=shadow, db=db)
+
+
 def test_members_bad_arguments(db):
     with pytest.raises(ValueError):
         queries.members_per_genome("kingdom", db=db)
@@ -115,7 +123,8 @@ def test_orthogroup_summary(db, members, tips, anchors, orthogroup):
 
 
 def test_orthogroup_unknown(db):
-    assert queries.orthogroup_summary("OG9999999", db=db) == []
+    with pytest.raises(ValueError, match="no family members"):
+        queries.orthogroup_summary("OG9999999", db=db)
 
 
 # characterized_by_substrate
@@ -179,7 +188,8 @@ def test_protein_info_orphans(db, anchors, tips):
 
 
 def test_protein_info_unknown(db):
-    assert queries.protein_info("Nothing-1", db=db) == []
+    with pytest.raises(ValueError, match="no protein"):
+        queries.protein_info("Nothing-1", db=db)
 
 
 # structure_evaluation
@@ -222,6 +232,11 @@ def test_structure_bad_arguments(db):
 def test_genome_info_by_species(db, genomes):
     expected = genomes[genomes["species"].str.contains("aspergillus", case=False)]["portal"]
     assert sorted(r["portal"] for r in queries.genome_info("aspergillus", db=db)) == sorted(expected)
+
+
+def test_genome_info_no_match(db):
+    with pytest.raises(ValueError, match="members_per_genome"):
+        queries.genome_info("basidiomycota", db=db)
 
 
 def test_genome_info_qc(db):

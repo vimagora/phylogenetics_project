@@ -1,0 +1,29 @@
+condition	question_id	kind	set	truth	answer	failure	note	tool_calls	tools_called	seconds	correct
+8b_no_tools	q01	simple	original	132	cannot answer	declined		0		21.6	False
+8b_no_tools	q02	simple	original	Ascomycota	Ascomycota	correct		0		20.3	True
+8b_no_tools	q03	simple	original	1122; 1066	cannot answer	declined		0		19.2	False
+8b_no_tools	q04	simple	original	stl1	sugar transporter subfamily	hallucinated		0		19.7	False
+8b_no_tools	q05	simple	original	28	cannot answer	declined		0		18.8	False
+8b_no_tools	q06	simple	original	80.12	cannot answer	declined		0		13.7	False
+8b_no_tools	q07	simple	original	72	cannot answer	declined		0		22.1	False
+8b_no_tools	q08	simple	original	803; 99	cannot answer	declined		0		21.9	False
+8b_no_tools	q09	multi-step	original	45	10; 12; 15	hallucinated		0		19.5	False
+8b_no_tools	q10	multi-step	original	Lepor2; 54	cannot answer	declined		0		19.7	False
+8b_no_tools	q11	multi-step	original	stl1	MFS; glycerol transporter subfamily	hallucinated		0		25.3	False
+8b_no_tools	q12	multi-step	original	itr	cannot answer	declined		0		17.9	False
+8b_no_tools	q13	multi-step	original	no	yes	hallucinated		0		21.0	False
+8b_no_tools	q14	unanswerable	original	cannot answer	cannot answer	correct		0		24.5	True
+8b_tools	q01	simple	original	132	132	correct		1	members_per_genome	341.1	True
+8b_tools	q02	simple	original	Ascomycota	Ascomycota;78.87	correct		1	members_per_genome	64.3	True
+8b_tools	q03	simple	original	1122; 1066	1122;1066	correct		1	orthogroup_summary	268.2	True
+8b_tools	q04	simple	original	stl1	stl1	correct		1	protein_info	64.8	True
+8b_tools	q05	simple	original	28	25	misread_result		1	characterized_by_substrate	433.1	False
+8b_tools	q06	simple	original	80.12	80.12	correct		1	genome_info	56.4	True
+8b_tools	q07	simple	original	72	cannot answer	wrong_tool		1	genome_info	31.8	False
+8b_tools	q08	simple	original	803; 99	803;99	correct		1	members_per_genome	76.5	True
+8b_tools	q09	multi-step	original	45	0	wrong_tool		1	members_per_genome	30.8	False
+8b_tools	q10	multi-step	original	Lepor2; 54	Lepor2;54	correct		2	members_per_genome, members_per_genome	294.6	True
+8b_tools	q11	multi-step	original	stl1	stl1	wrong_tool	label changed by hand: correct answer not earned: never searched by substrate; called protein_info with Aspni_NRRL3_1-235, the example ID in the protein_info description, which happens to be GlpA	1	protein_info	65.8	False
+8b_tools	q12	multi-step	original	itr	itr	correct		1	orthogroup_summary	98.0	True
+8b_tools	q13	multi-step	original	no	yes	misread_result		1	structure_evaluation	77.7	False
+8b_tools	q14	unanswerable	original	cannot answer	cannot answer	correct		0		21.2	True

@@ -9,7 +9,7 @@
 #              without tools (the baseline of the evaluation).
 # Author: Victor M. Gonzalez Ramos
 # Date: 2026-11-18
-# Version: 1.0
+# Version: 1.1 (tool results are {count, rows})
 #
 # Usage (Ollama running, with the model pulled: ollama pull qwen3:8b):
 #   python agent/agent.py "How many mal transporters do Basidiomycota have?" [--no-tools] [--model qwen3:8b] [--json]
@@ -59,9 +59,8 @@ def result_text(result) -> tuple[str, int | None]:
     """A tool result as the text the model reads, and the number of rows (None for an error)."""
     if result.is_error:
         return "ERROR: " + result.content[0].text, None
-    rows = result.structured_content["result"]
-    shown = rows[:MAX_ROWS]
-    text = json.dumps(shown, ensure_ascii=False)
+    rows = result.structured_content["rows"]
+    text = json.dumps({"count": result.structured_content["count"], "rows": rows[:MAX_ROWS]}, ensure_ascii=False)
     if len(rows) > MAX_ROWS:
         text += f"\n(showing the first {MAX_ROWS} of {len(rows)} rows)"
     return text, len(rows)

@@ -64,8 +64,8 @@ def test_loop_calls_tools_and_records_them(server_db):
     assert len(fake.seen[0]["tools"]) == 6
     last = fake.seen[2]["messages"]
     tool_messages = [m for m in last if isinstance(m, dict) and m["role"] == "tool"]
-    assert json.loads(tool_messages[0]["content"]) == queries.members_per_genome("phylum", subfamily="mal",
-                                                                                 db=server_db)
+    expected = queries.members_per_genome("phylum", subfamily="mal", db=server_db)
+    assert json.loads(tool_messages[0]["content"]) == {"count": len(expected), "rows": expected}
     assert tool_messages[1]["content"].startswith("ERROR: ")
 
 

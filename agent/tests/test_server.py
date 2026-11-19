@@ -72,7 +72,7 @@ def test_tool_matches_query(session, db, name):
     assert not result.is_error
     expected = CALLS[name][1](db)
     assert expected, "the test call should return rows"
-    assert result.structured_content == {"result": expected}
+    assert result.structured_content == {"count": len(expected), "rows": expected}
 
 
 def test_bad_argument_is_a_tool_error(session):

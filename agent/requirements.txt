@@ -1,3 +1,4 @@
+matplotlib==3.11.2
 mcp==2.3.0
 ollama==0.6.3
 pandas==3.1.1
