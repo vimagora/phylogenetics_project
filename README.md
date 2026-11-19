@@ -339,3 +339,12 @@ lineage is not a clade itself; that is reported.
 - Repeat-masked assemblies are soft-masked.
 - Some GFF models have no protein (≤ 2% per genome, mostly in-frame stop codons); they are excluded.
 - The published-genomes catalog comes in Windows-1252; step 1 stores it as UTF-8.
+
+## Results agent
+
+`agent/` is a proof of concept on top of the pipeline that changes none of its steps. It loads the
+tracked result tables into SQLite, exposes six tested queries as MCP tools, and lets a local LLM
+(`qwen3:8b` through Ollama) answer questions about the results through those tools. It is evaluated
+against answers computed directly from the tables: with tools, 12 of 14 questions after one round of
+tool fixes; without tools, 2 of 14. Setup, design choices, results and limitations:
+[agent/README.md](agent/README.md).
