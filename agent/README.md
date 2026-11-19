@@ -4,6 +4,11 @@ A small LLM agent that answers questions about this project's results by calling
 evaluated against answers computed directly from the result tables. It is a proof of concept on top of
 the pipeline and changes none of its steps or outputs.
 
+**Result:** a local 8-billion-parameter model (`qwen3:8b`, on a laptop CPU) using these tools answered
+12 of 14 questions correctly after one round of tool fixes (9 before). It also answered 3 of 4 questions
+written after the fixes. Without tools, the same model answered 2 of 14. The sample is small; see
+[Evaluation](#evaluation) and [Limitations](#limitations).
+
 ```
 result TSVs ──build_db.py──▶ SQLite ──queries.py──▶ 6 query functions ──server.py──▶ MCP tools ──▶ agent.py (local LLM)
 ```

@@ -13,6 +13,9 @@ A pipeline for the phylogenetic study of fungal gene families across a cohort of
 The repository holds the inputs and results of our study (150 genomes, sugar transporters), which can
 be reproduced or replaced by your own. How our cohort was chosen is described in a separate report.
 
+It also includes a proof-of-concept LLM agent that answers questions about these results through
+tested query tools: see [Results agent](#results-agent).
+
 ## Inputs
 
 **Environment**, once per machine:
