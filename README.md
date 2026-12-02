@@ -212,7 +212,8 @@ files, and the reviews between them are done by a person.
 **Files of a family**
 - `family.conf`: `NAME`, `HMMS` (Pfam accessions defining the family, space-separated),
   `MIN_HMM_COVERAGE`, `OUT_DIR` (results folder) and, optionally, `MARK_PORTALS` (up to four portals whose
-  proteins get a tick in the figure, one colour each, space-separated; `--mark` overrides them).
+  proteins get a tick in the figure, one colour each, space-separated; `--mark` overrides them), and
+  `INCLUDE_ORTHOGROUPS` with `MIN_LENGTH` (see Members).
 - `references.tsv`: the reference proteins, one row each: `reference_id` (lowercase letters, digits,
   `_`), `evidence` (`characterized`, `genetic` for a deletion phenotype without an assay, or `predicted`), `species`, `short_name` (species abbreviation,
   e.g. `Dekbr`; used as the pseudo-portal of orphans), `protein_name`, `role`, `function`
@@ -252,6 +253,9 @@ files, and the reviews between them are done by a person.
 at Pfam's gathering threshold (`hmmsearch --cut_ga`). There is deliberately no score filter beyond
 that (e.g. the lowest score of the characterized proteins), so that unusual members are kept; hits
 below the coverage are listed in `hmm_hits.tsv`. Orthogroups are OrthoFinder's `Orthogroups.tsv`.
+In a very diverse family the HMM can miss full-length proteins. `INCLUDE_ORTHOGROUPS` (space-separated)
+then also makes members of all proteins of the orthogroups it names with at least `MIN_LENGTH` residues.
+Choose them from `orthogroup_summary.tsv`, by the share of their proteins that are members, and rerun F2.
 Members are therefore proteins that match the HMM, not proteins of a proven function: neighbouring
 families can match it too, sometimes with high scores. Placing their characterized proteins with a
 `uniprot` row in `subfamilies.tsv` shows where they fall.

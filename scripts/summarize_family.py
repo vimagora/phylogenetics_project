@@ -21,13 +21,19 @@
 #                 species (also under the names given as '(synonym ...)' or '(anamorph ...)').
 #              2. Members: cohort proteins whose domains of one family HMM cover >= MIN_HMM_COVERAGE of
 #                 the HMM, at the gathering threshold; hits below that are kept in hmm_hits.tsv.
+#                 For families too diverse for their HMM, INCLUDE_ORTHOGROUPS in family.conf adds every
+#                 protein of the orthogroups it names that has at least MIN_LENGTH residues, with or
+#                 without an HMM hit (hmm_coverage 0 if it has none).
 #              3. Orthogroups (OrthoFinder Orthogroups.tsv, the root hierarchical orthogroups) holding a
 #                 member or an anchor.
 # Author: Victor M. Gonzalez Ramos
-# Date: 2026-10-23
-# Version: 1.0
+# Date: 2026-12-02
+# Version: 1.1
 #
-# Usage (from the project folder; standard library only): python3 scripts/summarize_family.py <family>
+# Usage (from the project folder; standard library only):
+#   python3 scripts/summarize_family.py <family> [proteomes_dir]
+#   proteomes_dir  Clean cohort proteomes (default: 05_clean_proteomes/cohort/proteomes); only read for
+#                  INCLUDE_ORTHOGROUPS.
 #
 # Output, inside OUT_DIR (family.conf):
 #   anchors.tsv              per reference: status, cohort protein (or best hit), identity, coverages,
@@ -43,7 +49,8 @@ import re
 import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from family_config import OG_DIR, fail, portal_of, read_config, read_domtbl, read_tsv, taxonomy, write_tsv  # noqa: E402
+from family_config import (OG_DIR, fail, portal_of, read_config, read_domtbl, read_fasta, read_tsv,  # noqa: E402
+                           taxonomy, write_tsv)
 
 ANCHOR_IDENTITY, PROBABLE_IDENTITY, MIN_COVERAGE = 98.0, 95.0, 0.9
 # Older names in reference tables for species named differently in the cohort taxonomy
@@ -52,9 +59,10 @@ SYNONYMS = {"piriformospora indica": "serendipita indica", "postia placenta": "r
             "pichia stipitis": "scheffersomyces stipitis", "magnaporthe oryzae": "pyricularia oryzae",
             "dekkera bruxellensis": "brettanomyces bruxellensis"}
 
-if len(sys.argv) != 2:
-    fail("usage: python3 scripts/summarize_family.py <family>")
+if len(sys.argv) not in (2, 3):
+    fail("usage: python3 scripts/summarize_family.py <family> [proteomes_dir]")
 config = read_config(sys.argv[1])
+proteomes_dir = sys.argv[2] if len(sys.argv) == 3 else "05_clean_proteomes/cohort/proteomes"
 out, search = config["OUT_DIR"], os.path.join(config["OUT_DIR"], "search")
 references = [r for r in read_tsv(os.path.join(config["FAMILY_DIR"], "references.tsv")) if r["use"] == "TRUE"]
 orphan_table = {r["pseudo_portal"]: r for r in read_tsv(os.path.join(config["FAMILY_DIR"], "orphans.tsv"),
@@ -184,10 +192,37 @@ for row in anchor_rows:
     row.append(round(reference_cov[row[0]], 3) if row[0] in reference_cov else "")
 members = {p for p, h in cohort_hits.items() if h["coverage"] >= config["MIN_HMM_COVERAGE"]}
 
+# Whole orthogroups, for families whose HMM misses full-length members (optional)
+included = config.get("INCLUDE_ORTHOGROUPS", "").split()
+added, too_short = set(), set()
+if included:
+    unknown = [og for og in included if og not in members_of]
+    if unknown:
+        fail(f"INCLUDE_ORTHOGROUPS names orthogroups that do not exist: {', '.join(unknown)}")
+    if not config.get("MIN_LENGTH", "").isdigit():
+        fail("INCLUDE_ORTHOGROUPS needs MIN_LENGTH (residues, a whole number) in family.conf")
+    by_portal = {}
+    for og in included:
+        for gene in members_of[og]:
+            if gene not in members:
+                by_portal.setdefault(portal_of(gene), []).append(gene)
+    for portal, genes in by_portal.items():
+        path = os.path.join(proteomes_dir, f"{portal}.faa")
+        if not os.path.isfile(path):
+            fail(f"'{path}' not found; INCLUDE_ORTHOGROUPS needs the clean proteomes")
+        proteome = read_fasta(path)
+        for gene in genes:
+            if gene not in proteome:
+                fail(f"{gene} is not in {path}")
+            long_enough = len(proteome[gene].rstrip("*")) >= int(config["MIN_LENGTH"])
+            (added if long_enough else too_short).add(gene)
+    members |= added
+
 # 3. Orthogroups holding a member or an anchor
 ref_by_id = {r["reference_id"]: r for r in references}
 og_rows = []
-for og in sorted({orthogroup[p] for p in cohort_hits if p in orthogroup} | {orthogroup[a] for a in anchor_of}):
+for og in sorted({orthogroup[p] for p in cohort_hits if p in orthogroup} | {orthogroup[a] for a in anchor_of}
+                 | set(included)):
     genes = members_of[og]
     species = {portal_of(g) for g in genes}
     n_members = sum(g in members for g in genes)
@@ -218,7 +253,8 @@ write_tsv(os.path.join(out, "orthogroup_summary.tsv"),
            "anchored_references", "anchor_functions", "phyla"], og_rows)
 write_tsv(os.path.join(out, "members.tsv"),
           ["clean_id", "portal", "orthogroup", "hmm", "hmm_coverage", "anchor_of", "anchor_status"],
-          [[p, portal_of(p), orthogroup.get(p, ""), cohort_hits[p]["hmm"], round(cohort_hits[p]["coverage"], 3),
+          [[p, portal_of(p), orthogroup.get(p, ""), cohort_hits[p]["hmm"] if p in cohort_hits else "",
+            round(cohort_hits[p]["coverage"], 3) if p in cohort_hits else 0.0,
             ",".join(anchor_of.get(p, [])), ",".join(sorted({status_of[r] for r in anchor_of.get(p, [])}))]
            for p in sorted(members)])
 missing = [[p, o["species"], ",".join(o["ids"])] for p, o in sorted(orphans.items()) if p not in orphan_table]
@@ -236,9 +272,13 @@ if shared:
 not_member = [r[0] for r in anchor_rows if float(r[14] or 0) < config["MIN_HMM_COVERAGE"]]
 print(f"References below the membership rule themselves: {', '.join(not_member) or 'none'}")
 n = sorted(r[4] for r in per_genome)
-print(f"Members: {len(members)} ({len(cohort_hits) - len(members)} hits below {config['MIN_HMM_COVERAGE']:.0%} "
+print(f"Members: {len(members)} ({sum(p not in members for p in cohort_hits)} hits below {config['MIN_HMM_COVERAGE']:.0%} "
       f"coverage), median {n[len(n) // 2]} per genome (range {n[0]}-{n[-1]}), in "
       f"{sum(1 for r in og_rows if r[3] > 0)} orthogroups")
+if included:
+    print(f"  of them, {len(added)} added from {', '.join(included)} ({sum(p in cohort_hits for p in added)} with an HMM "
+          f"hit below the coverage, {sum(p not in cohort_hits for p in added)} without a hit); {len(too_short)} proteins "
+          f"shorter than {config['MIN_LENGTH']} aa left out")
 print(f"Orphans: {sum(len(o['ids']) for o in orphans.values())} proteins under {len(orphans)} pseudo-portals"
       + (f"; {len(missing)} pseudo-portals still to describe in families/{config['FAMILY']}/orphans.tsv "
          f"(listed in {out}/orphans_missing.tsv)" if missing else ""))

@@ -1,8 +1,9 @@
 #!/usr/bin/env python3
 # build_family_fasta.py
 # Description: Collects the sequences of a gene family's tree (summarize_family.py results):
-#              - members: cohort proteins whose family HMM coverage passes MIN_HMM_COVERAGE, as full
-#                sequences from the clean proteomes (anchored references are among them);
+#              - members: the cohort proteins of members.tsv (HMM coverage of at least MIN_HMM_COVERAGE, or in
+#                INCLUDE_ORTHOGROUPS), as full sequences from the clean proteomes (anchored references are
+#                among them);
 #              - orphans: references without a cohort copy, as '<pseudo-portal>-<protein>', with the
 #                reference's sequence, if the reference itself passes the membership rule;
 #              - outgroups: fetch_outgroups.py.
