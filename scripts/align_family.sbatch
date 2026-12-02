@@ -63,7 +63,7 @@ fi
 
 module load bio-apps/v202603
 module load mafft/7.525
-module load clipkit/2.12.1
+module load py-clipkit/2.12.1
 for TOOL in mafft clipkit; do
     if ! command -v "$TOOL" > /dev/null; then
         echo "$TOOL not found, check that the modules above loaded" >&2
