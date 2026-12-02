@@ -36,7 +36,8 @@ out = config["OUT_DIR"]
 members = read_tsv(os.path.join(out, "members.tsv"))
 anchors = read_tsv(os.path.join(out, "anchors.tsv"))
 references = {r["reference_id"]: r for r in read_tsv(os.path.join(config["FAMILY_DIR"], "references.tsv"))}
-orphan_table = {r["pseudo_portal"] for r in read_tsv(os.path.join(config["FAMILY_DIR"], "orphans.tsv"))}
+orphan_table = {r["pseudo_portal"] for r in read_tsv(os.path.join(config["FAMILY_DIR"], "orphans.tsv"),
+                                                     required=False)}
 outgroups_faa = os.path.join(out, "outgroups.faa")
 if not os.path.isfile(outgroups_faa):
     fail(f"'{outgroups_faa}' not found; run scripts/fetch_outgroups.py {config['FAMILY']}")
